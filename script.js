@@ -1,78 +1,97 @@
-const envelope = document.getElementById('envelope');
-const envelopeView = document.getElementById('envelope-view');
-const letterView = document.getElementById('letter-view');
-const closeBtn = document.getElementById('close');
-const photos = document.querySelectorAll('.polaroid');
-const letter = document.querySelector('.letter');
-const lines = document.querySelectorAll('.letter p');
-const audio = document.getElementById('music');
-const musicBtn = document.getElementById('music-btn');
-const musicLabel = document.getElementById('music-label');
-const musicNote = document.getElementById('music-note');
+// Wait until the page is fully loaded so every element exists
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = id => document.getElementById(id);
 
-lines.forEach(p => p.classList.add('line'));
+  const envelope = $('envelope');
+  const envelopeView = $('envelope-view');
+  const letterView = $('letter-view');
+  const closeBtn = $('close');
+  const letter = document.querySelector('.letter');
+  const photos = document.querySelectorAll('.polaroid');
+  const lines = document.querySelectorAll('.letter > p');
+  const audio = $('music');
+  const musicBtn = $('music-btn');
+  const musicLabel = $('music-label');
+  const musicNote = $('music-note');
 
-// If a photo file is missing, show a friendly placeholder instead of a broken image.
-photos.forEach((fig, i) => {
-  const img = fig.querySelector('img');
-  img.addEventListener('error', () => {
-    const box = document.createElement('div');
-    box.className = 'photo-placeholder';
-    box.textContent = `Add photo${i + 1}.jpg`;
-    img.replaceWith(box);
+  const timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+  lines.forEach(p => p.classList.add('line'));
+
+  // Missing photo? Show a friendly placeholder instead of a broken image.
+  photos.forEach((fig, i) => {
+    const img = fig.querySelector('img');
+    if (!img) return;
+    img.addEventListener('error', () => {
+      const box = document.createElement('div');
+      box.className = 'photo-placeholder';
+      box.textContent = 'Add photo' + (i + 1) + '.jpg';
+      img.replaceWith(box);
+    });
   });
-});
 
-const timers = [];
-function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  // ---------- Open the envelope ----------
+  function openLetter() {
+    envelope.classList.add('opening');
+    later(() => {
+      envelopeView.hidden = true;
+      letterView.hidden = false;
+      window.scrollTo(0, 0);
 
-function openLetter() {
-  envelope.classList.add('opening');
-  later(() => {
-    envelopeView.hidden = true;
-    letterView.hidden = false;
-    window.scrollTo(0, 0);
+      // Photos fade in one by one
+      photos.forEach((fig, i) => later(() => fig.classList.add('show'), 300 + i * 450));
 
-    // Photos fade in one by one
-    photos.forEach((fig, i) => later(() => fig.classList.add('show'), 300 + i * 450));
+      // Then the letter fades in, paragraph by paragraph
+      const start = 300 + photos.length * 450 + 300;
+      later(() => letter.classList.add('show'), start);
+      lines.forEach((p, i) => later(() => p.classList.add('show'), start + 400 + i * 900));
+    }, 700);
+  }
 
-    // Then the letter fades in, paragraph by paragraph
-    const start = 300 + photos.length * 450 + 300;
-    later(() => letter.classList.add('show'), start);
-    lines.forEach((p, i) => later(() => p.classList.add('show'), start + 400 + i * 900));
-  }, 700);
-}
-
-function closeLetter() {
-  timers.forEach(clearTimeout);
-  timers.length = 0;
-  stopMusic();
-  letterView.hidden = true;
-  photos.forEach(f => f.classList.remove('show'));
-  letter.classList.remove('show');
-  lines.forEach(p => p.classList.remove('show'));
-  envelope.classList.remove('opening');
-  envelopeView.hidden = false;
-  envelope.focus();
-}
-
-// Music: tap to play, tap again to pause
-function setPlaying(on) {
-  musicBtn.classList.toggle('playing', on);
-  musicBtn.setAttribute('aria-pressed', String(on));
-  musicLabel.textContent = on ? 'Pause the music' : 'Play our song';
-}
-function stopMusic() { audio.pause(); setPlaying(false); }
-
-musicBtn.addEventListener('click', () => {
-  if (audio.paused) {
-    audio.play().then(() => { musicNote.hidden = true; setPlaying(true); })
-      .catch(() => { musicNote.hidden = false; setPlaying(false); });
-  } else {
+  // ---------- Fold the letter ----------
+  function closeLetter() {
+    timers.forEach(clearTimeout);
+    timers.length = 0;
     stopMusic();
+    letterView.hidden = true;
+    photos.forEach(f => f.classList.remove('show'));
+    letter.classList.remove('show');
+    lines.forEach(p => p.classList.remove('show'));
+    envelope.classList.remove('opening');
+    envelopeView.hidden = false;
+    envelope.focus();
+  }
+
+  // ---------- Music ----------
+  function setPlaying(on) {
+    if (!musicBtn) return;
+    musicBtn.classList.toggle('playing', on);
+    musicBtn.setAttribute('aria-pressed', String(on));
+    if (musicLabel) musicLabel.textContent = on ? 'Pause the music' : 'Play our song';
+  }
+  function stopMusic() {
+    if (audio) audio.pause();
+    setPlaying(false);
+  }
+  function showNote(show) { if (musicNote) musicNote.hidden = !show; }
+
+  // Envelope listener is attached first, so nothing else can block it
+  envelope.addEventListener('click', openLetter);
+  if (closeBtn) closeBtn.addEventListener('click', closeLetter);
+
+  if (musicBtn && audio) {
+    musicBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        const p = audio.play();
+        if (p && p.then) {
+          p.then(() => { showNote(false); setPlaying(true); })
+           .catch(() => { showNote(true); setPlaying(false); });
+        } else { setPlaying(true); }
+      } else {
+        stopMusic();
+      }
+    });
+    audio.addEventListener('error', () => { showNote(true); setPlaying(false); });
   }
 });
-audio.addEventListener('error', () => { musicNote.hidden = false; setPlaying(false); });
-
-envelope.addEventListener('click', openLetter);
-closeBtn.addEventListener('click', closeLetter);
