@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A letter for you</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <!-- Step 1: the sealed envelope -->
+    <section id="envelope-view" class="envelope-view">
+      <button id="envelope" class="envelope" aria-label="Open your letter">
+        <span class="flap"></span>
+        <span class="seal" aria-hidden="true">♥</span>
+        <span class="to">For [Husband's Name]</span>
+      </button>
+      <p class="hint">Tap the envelope to open it</p>
+    </section>
+
+    <!-- Step 2: the letter and photo -->
+    <article id="letter-view" class="letter-view" hidden>
+      <figure class="polaroid">
+        <img id="photo" src="photo.jpg" alt="Photo of us">
+        <figcaption>Us, my favorite place to be</figcaption>
+      </figure>
+
+      <div class="letter">
+        <h1>My dearest [Husband's Name],</h1>
+        <p>Write your letter here. Tell him the little things you notice and love: the way he laughs, the way he makes ordinary days feel like holidays.</p>
+        <p>Tell him about a memory you treasure, and what you are looking forward to doing together.</p>
+        <p>Thank him for being exactly who he is.</p>
+        <p class="sign">Forever yours,<br><span>[Your Name]</span></p>
+      </div>
+
+      <button id="close" class="close">Fold the letter</button>
+    </article>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
