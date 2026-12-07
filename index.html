@@ -20,12 +20,18 @@
       <p class="hint">Tap the envelope to open it</p>
     </section>
 
-    <!-- Step 2: the letter and photo -->
+    <!-- Step 2: photos, letter and music -->
     <article id="letter-view" class="letter-view" hidden>
-      <figure class="polaroid">
-        <img id="photo" src="photo.jpg" alt="Photo of us">
-        <figcaption>Us, my favorite place to be</figcaption>
-      </figure>
+
+      <!-- 6 photos: photo1.jpg ... photo6.jpg -->
+      <div class="gallery">
+        <figure class="polaroid"><img src="photo1.jpg" alt="Photo 1"><figcaption>Our beginning</figcaption></figure>
+        <figure class="polaroid"><img src="photo2.jpg" alt="Photo 2"><figcaption>Happy days</figcaption></figure>
+        <figure class="polaroid"><img src="photo3.jpg" alt="Photo 3"><figcaption>Together</figcaption></figure>
+        <figure class="polaroid"><img src="photo4.jpg" alt="Photo 4"><figcaption>Adventures</figcaption></figure>
+        <figure class="polaroid"><img src="photo5.jpg" alt="Photo 5"><figcaption>Just us</figcaption></figure>
+        <figure class="polaroid"><img src="photo6.jpg" alt="Photo 6"><figcaption>Always</figcaption></figure>
+      </div>
 
       <div class="letter">
         <h1>My dearest [Husband's Name],</h1>
@@ -33,7 +39,18 @@
         <p>Tell him about a memory you treasure, and what you are looking forward to doing together.</p>
         <p>Thank him for being exactly who he is.</p>
         <p class="sign">Forever yours,<br><span>[Your Name]</span></p>
+
+        <!-- Music: tap to play or pause -->
+        <div class="music">
+          <button id="music-btn" class="music-btn" aria-pressed="false">
+            <span id="music-icon" aria-hidden="true">♪</span>
+            <span id="music-label">Play our song</span>
+          </button>
+          <p id="music-note" class="music-note" hidden>Add your song as music.mp3 next to index.html</p>
+        </div>
       </div>
+
+      <audio id="music" src="music.mp3" loop preload="none"></audio>
 
       <button id="close" class="close">Fold the letter</button>
     </article>
